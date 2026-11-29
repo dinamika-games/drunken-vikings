@@ -220,9 +220,11 @@ func check_screen(panel: ChoicePanel) -> void:
     )
     for text in [panel.title, panel.text]:
         _check_placeholders(text, where)
+    # NOTE: A face without a picture is drawn simply, in circles; every face
+    # which shows must be painted.
     var face := str(panel.face.get("picture", ""))
     _expect(
-        face == "" or Pictures.of("faces", face) != null,
+        panel.face.is_empty() or (face != "" and Pictures.of("faces", face) != null),
         "every face is painted",
         "%s: no picture faces/%s" % [where, face]
     )

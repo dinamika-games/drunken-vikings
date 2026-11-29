@@ -380,7 +380,14 @@ func _sell_animal(kind: String) -> void:
 
 
 func _talk() -> void:
-    var who := {"name": "", "goods": [], "hair": Color("8a5a2b"), "braids": _rng.randf() < 0.5}
+    var braids := _rng.randf() < 0.5
+    var who := {
+        "name": "",
+        "goods": [],
+        "hair": Color("8a5a2b"),
+        "braids": braids,
+        "picture": "villager_woman" if braids else "villager_man"
+    }
     var news := Gossip.news(_state, who, _rng)
     _state.hear(news["text"], news["place"], news["good"])
     var cards: Array = [ChoicePanel.card("Thank you!")]
