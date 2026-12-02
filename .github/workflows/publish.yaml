@@ -1,8 +1,10 @@
 name: Publish
 
 # Publishing a release exports the game for Linux, Windows and macOS, checks
-# the packages and attaches their zips to the release. Running the workflow by
-# hand without a tag is a dry run, which only uploads the zips as an artifact.
+# the packages and attaches their zips to the release. The macOS zip is then
+# signed, notarized and attached again in its place. Running the workflow by
+# hand without a tag is a dry run, which only uploads the zips (and the
+# notarized macOS zip as "packages-notarized") as artifacts.
 
 on:
   release:
@@ -91,3 +93,15 @@ jobs:
         with:
           name: packages
           path: dist/*.zip
+
+  # Signs and notarizes the macOS zip with the organization's Developer ID,
+  # and replaces the unsigned zip of the release with it.
+  notarize:
+    needs: publish
+    permissions:
+      contents: write
+    uses: dinamika-games/.github/.github/workflows/notarize-macos.yml@main
+    with:
+      artifact: packages
+      tag: ${{ github.event.release.tag_name || inputs.tag }}
+    secrets: inherit
